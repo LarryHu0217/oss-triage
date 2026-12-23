@@ -2,7 +2,7 @@
 
 **Two PRs. Five minutes. Which one would you open first?**
 
-[One developer](https://github.com/LarryHu0217/oss-triage/issues/77#issuecomment-7998320880) saw four failing checks on one PR and chose the quick rebase on the other. Their feedback led to two tickets about [review comments](https://github.com/LarryHu0217/oss-triage/issues/92) and [skipped checks](https://github.com/LarryHu0217/oss-triage/issues/93).
+[See how four contributors used the inspector](#decisions-on-real-pull-requests), including one who chose a quick rebase before investigating four failing checks.
 
 Pick two public PRs in the same repo. Choose one first, then paste both links into the [inspector](https://larryhu0217.github.io/LarryHu0217/oss-triage/). No install needed. [Tell us in #77](https://github.com/LarryHu0217/oss-triage/issues/77) where you disagreed or what helped. One sentence is enough.
 
@@ -33,6 +33,19 @@ Only have one PR? [Share your next step in #1](https://github.com/LarryHu0217/os
 Both tools are read-only. The browser starts with fictional examples. For live CLI checks, use your existing GitHub CLI login.
 
 **MCP beta for public PRs.** Connect a Streamable HTTP MCP client to `https://oss-triage-mcp-pilot.onrender.com/mcp`. If the beta is busy, [finish checking the same PR in the browser or CLI](USAGE.md#when-the-mcp-beta-is-busy).
+
+## Decisions on real pull requests
+
+These are individual contributors’ reports. The project links open their original feedback.
+
+| Project | Question | What happened |
+| --- | --- | --- |
+| [Astro Docs](https://github.com/LarryHu0217/oss-triage/issues/77#issuecomment-8006066475) | Which green PR goes first? | The queue caught a missed review suggestion. After the fix, both PRs passed. A translated link still had to wait for the middleware change. That led to the new Check merge order button. |
+| [CommBank-Server](https://github.com/LarryHu0217/oss-triage/issues/63#issuecomment-7880995580) | Is the description complete? | CI passed, but the contributor found changes missing from the description by reading the diff. Their feedback led to the Open Files changed shortcut. |
+| [oem](https://github.com/LarryHu0217/oss-triage/pull/70#issuecomment-7892495574) | Should I change the patch? | On a local replay, the contributor saw three workflows waiting for maintainer action and left the patch alone. |
+| [Stoa](https://github.com/LarryHu0217/oss-triage/issues/77#issuecomment-7998320880) | Should failures always come first? | The queue flagged four failures. The contributor chose a quick rebase first, then investigated the failing CI job. |
+
+The Stoa comparison also raised questions about [review counts](https://github.com/LarryHu0217/oss-triage/issues/92) and [skipped checks](https://github.com/LarryHu0217/oss-triage/issues/93).
 
 ## Try it offline
 
