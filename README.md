@@ -1,5 +1,15 @@
 # oss-triage
 
+**Two PRs. Five minutes. Which one would you open first?**
+
+[One developer](https://github.com/LarryHu0217/oss-triage/issues/77#issuecomment-7998320880) saw four failing checks on one PR and chose the quick rebase on the other. Their feedback led to two tickets about [review comments](https://github.com/LarryHu0217/oss-triage/issues/92) and [skipped checks](https://github.com/LarryHu0217/oss-triage/issues/93).
+
+Pick two public PRs in the same repo. Choose one first, then paste both links into the [inspector](https://larryhu0217.github.io/LarryHu0217/oss-triage/). No install needed. [Tell us in #77](https://github.com/LarryHu0217/oss-triage/issues/77) where you disagreed or what helped. One sentence is enough.
+
+> My PRs were `___` and `___`. I picked `___`, the queue picked `___`, and I ended up starting with `___` because `___`.
+
+Only have one PR? [Share your next step in #1](https://github.com/LarryHu0217/oss-triage/issues/1).
+
 **28 checks passed. Why is the PR stuck?** [Pick your next move](https://larryhu0217.github.io/LarryHu0217/oss-triage/challenge.html), then try your own public PR.
 
 [Try the browser demo](https://larryhu0217.github.io/LarryHu0217/oss-triage/) · [Run the CLI offline](#try-it-offline) · [Use it on your next PR](#use-it-again) · [Help improve it](#help-improve-it)
