@@ -261,7 +261,7 @@ One argument can be `-` for standard input. With two saved files, even a machine
 | Two `repo` scans | Summary fields per PR plus closing issue references, failed CheckRun changes, partial fields and entries entering or leaving the scan |
 | Two `pr` reports | Head, CI and rollup, counts, requested checks, expected groups and individual job results or IDs |
 
-If either saved `pr` report claims `PASS`, `diff` checks that the rollup succeeded, at least one job was reported, every job passed and all requested checks and prefix counts were met. A contradictory `PASS` returns `INVALID_REPORT` and exit code 1, even when comparing a file with itself.
+If either saved `pr` report claims `PASS`, `diff` checks that the rollup succeeded, at least one job was reported, every job passed and all requested checks and prefix counts were met. A contradictory `PASS` returns `INVALID_REPORT` and exit code 1, even when comparing a file with itself. When a saved report can't be read (missing, not a regular file, over 8 MiB, or not valid JSON), `diff` and `review-delta` return `INVALID_REPORT` and exit code 1 with a message that names only the side, `before` or `after`, never the path or contents. If both are unreadable, `before` is named.
 
 Both reports must use the same command mode and repository, and the same PR for individual reports. Demo data is separate from live data. PR numbers, job types and exact job names identify rows. Titles, PR ordering, provider URLs, annotations, suggested roles and derived group labels are outside the comparison. A summary can miss a job swap when the counts and first failure stay the same. Save CI-only reports when job identity matters.
 

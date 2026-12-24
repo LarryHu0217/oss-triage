@@ -253,6 +253,41 @@ class ReviewDeltaTests(unittest.TestCase):
         self.assertIn("merge requirements", text)
         self.assertEqual(self.compare(old, new)[1]["current"].get("merge_state"), "BLOCKED")
 
+    def test_unreadable_input_names_only_its_side(self):
+        """#20: a read or parse failure says whether `before` or `after` failed, nothing more."""
+        marker = "PRIVATE-MARKER-7f3c"
+        good = brief()
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        good_path, bad_path = (str(Path(tmp.name) / n) for n in ("good.json", "bad.json"))
+        Path(good_path).write_text(json.dumps(good), encoding="utf-8")
+        Path(bad_path).write_text('{"note": "' + marker + '", ', encoding="utf-8")
+        cases = [((bad_path, good_path), "before", None),
+                 ((good_path, bad_path), "after", None),
+                 ((good_path, "-"), "after", '{"note": "' + marker + '"')]
+        for args, side, piped in cases:
+            for as_json in (True, False):
+                with self.subTest(args=args, json=as_json):
+                    stdin = io.TextIOWrapper(io.BytesIO((piped or "").encode()))
+                    out = io.StringIO()
+                    with patch("sys.stdin", stdin), contextlib.redirect_stdout(out):
+                        code = cli.main((["--json"] if as_json else []) + ['review-delta', *args])
+                    text = out.getvalue()
+                    self.assertEqual(code, 1)
+                    if as_json:
+                        data = json.loads(text)
+                        self.assertEqual(sorted(data), ["error", "message"])
+                        self.assertEqual(data["error"], "INVALID_REPORT")
+                        message = data["message"]
+                    else:
+                        self.assertTrue(text.startswith("INVALID_REPORT "))
+                        message = text
+                    self.assertIn(f"Could not read the {side} report.", message)
+                    other = "after" if side == "before" else "before"
+                    self.assertNotIn(f"the {other} report", message)
+                    for secret in (marker, bad_path, good_path, "Expecting", "JSONDecodeError"):
+                        self.assertNotIn(secret, text)
+
     def test_contradictory_ci_signals_are_rejected_on_either_side(self):
         good = brief()
         for bad in (dict(good, first_failure="SECRET"), dict(good, ci="FAIL"),

@@ -1,4 +1,5 @@
 """Offline report comparisons. Inputs are saved JSON, never API calls."""
+import contextlib
 import io
 import json
 from pathlib import Path
@@ -304,6 +305,39 @@ class ChangeTests(unittest.TestCase):
         job, = data["changes"][0]["jobs"]
         self.assertEqual(job["before"], ["CANCELLED", "FAILURE"])
         self.assertEqual(job["after"], ["FAILURE", "TIMED_OUT"])
+
+    def test_unreadable_input_names_only_its_side(self):
+        """#20: a read or parse failure says whether `before` or `after` failed, nothing more."""
+        marker = "PRIVATE-MARKER-7f3c"
+        good = invoke("--demo")[1]
+        good_path, bad_path = self.paths
+        Path(good_path).write_text(json.dumps(good), encoding="utf-8")
+        Path(bad_path).write_text('{"note": "' + marker + '", ', encoding="utf-8")
+        cases = [((bad_path, good_path), "before", None),
+                 ((good_path, bad_path), "after", None),
+                 ((good_path, "-"), "after", '{"note": "' + marker + '"')]
+        for args, side, piped in cases:
+            for as_json in (True, False):
+                with self.subTest(args=args, json=as_json):
+                    stdin = io.TextIOWrapper(io.BytesIO((piped or "").encode()))
+                    out = io.StringIO()
+                    with patch("sys.stdin", stdin), contextlib.redirect_stdout(out):
+                        code = cli.main((["--json"] if as_json else []) + ['diff', *args])
+                    text = out.getvalue()
+                    self.assertEqual(code, 1)
+                    if as_json:
+                        data = json.loads(text)
+                        self.assertEqual(sorted(data), ["error", "message"])
+                        self.assertEqual(data["error"], "INVALID_REPORT")
+                        message = data["message"]
+                    else:
+                        self.assertTrue(text.startswith("INVALID_REPORT "))
+                        message = text
+                    self.assertIn(f"Could not read the {side} report.", message)
+                    other = "after" if side == "before" else "before"
+                    self.assertNotIn(f"the {other} report", message)
+                    for secret in (marker, bad_path, good_path, "Expecting", "JSONDecodeError"):
+                        self.assertNotIn(secret, text)
 
     def test_stdin_and_file_work_in_both_orders(self):
         _, a = invoke("--demo")

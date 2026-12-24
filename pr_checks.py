@@ -1032,7 +1032,8 @@ SUMMARY_FIELDS = ("state", "draft", "base", "base_sha", "target_sha", "ci", "rol
                   "unresolved_threads", "mergeable", "merge_state")
 
 
-def read_report(path):
+def read_report(path, side):
+    """Load one saved report. `side` ("before" or "after") is the only detail an error names."""
     def unique(pairs):
         result = dict(pairs)
         if len(result) != len(pairs):
@@ -1053,7 +1054,8 @@ def read_report(path):
             raise ValueError("report too large")
         return json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique)
     except (OSError, ValueError, RecursionError):
-        raise Problem("INVALID_REPORT", "Use readable local JSON reports up to 8 MiB each.") from None
+        raise Problem("INVALID_REPORT", f"Could not read the {side} report. "
+                      "Use readable local JSON reports up to 8 MiB each.") from None
 
 
 def natural(n):
@@ -1777,7 +1779,7 @@ def main(argv=None):
             if args.demo:
                 data = example_review_delta()
             else:
-                before, after = read_report(args.before), read_report(args.after)
+                before, after = read_report(args.before, "before"), read_report(args.after, "after")
                 data = review_delta(before, after)
                 # Terminal-only: the JSON contract keeps the validated run IDs out.
                 workflow = workflow_change(before, after)
@@ -1785,7 +1787,8 @@ def main(argv=None):
                 code = 2
         elif args.command == "diff":
             data = (example_diff() if args.demo else
-                    report_diff(read_report(args.before), read_report(args.after)))
+                    report_diff(read_report(args.before, "before"),
+                                read_report(args.after, "after")))
             if data["changes"] or data["limited"]:
                 code = 2
         elif args.command == "inbox":
