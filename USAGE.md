@@ -108,7 +108,20 @@ Use `inbox` when you have open pull requests in several projects and want to dec
 ./oss-triage inbox --limit 20 --json
 ```
 
-The demo is offline. Live mode reads the open PRs **authored by your current GitHub CLI account**, including accessible private repositories. It excludes requests for you to review someone else's code. Check `./oss-triage doctor` before sharing a screen.
+The demo is offline. Live mode reads the open PRs **authored by your current GitHub CLI account**, including accessible private repositories. It excludes requests for you to review someone else's code.
+
+**Before sharing an inbox**
+
+Run `./oss-triage doctor --demo --json` to see the offline format. Its
+`endpoint` is `offline` and `auth` is `not_required`. It cannot confirm
+which account will run a live scan.
+
+With screen sharing off, run `./oss-triage doctor --json`. Check that `login` matches
+your intended account (for example, `octo-reviewer`), `endpoint` is
+`github.com` and `authenticated` is `true`.
+Stop before running `inbox` if the check fails or the account or host differs.
+Review the inbox privately and redact the login, private repository names,
+PR titles, links and job labels before sharing.
 
 The inbox scans the 50 most recently updated PRs by default. Set `--limit` from 1 to 100. The limit applies before grouping, so older PRs may need attention too. Each PR appears once. Read the evidence under the suggested step for other signals, including review threads, failed jobs and workflows that need attention. When a PR's base branch has moved since GitHub recorded it, its status line ends with the same `base <old> · <branch> now <new>` hint as the repository view.
 
