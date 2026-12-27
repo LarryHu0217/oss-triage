@@ -108,7 +108,20 @@ Use `inbox` when you have open pull requests in several projects and want to dec
 ./oss-triage inbox --limit 20 --json
 ```
 
-The demo is offline. Live mode reads the open PRs **authored by your current GitHub CLI account**, including accessible private repositories. It excludes requests for you to review someone else's code. Check `./oss-triage doctor` before sharing a screen.
+The demo is offline. Live mode reads the open PRs **authored by your current GitHub CLI account**, including accessible private repositories. It excludes requests for you to review someone else's code.
+
+**Before sharing an inbox**
+
+Run `./oss-triage doctor --demo --json` to see the offline format. Its
+`endpoint` is `offline` and `auth` is `not_required`. It cannot confirm
+which account will run a live scan.
+
+With screen sharing off, run `./oss-triage doctor --json`. Check that `login` matches
+your intended account (for example, `octo-reviewer`), `endpoint` is
+`github.com` and `authenticated` is `true`.
+Stop before running `inbox` if the check fails or the account or host differs.
+Review the inbox privately and redact the login, private repository names,
+PR titles, links and job labels before sharing.
 
 The inbox scans the 50 most recently updated PRs by default. Set `--limit` from 1 to 100. The limit applies before grouping, so older PRs may need attention too. Each PR appears once. Read the evidence under the suggested step for other signals, including review threads, failed jobs and workflows that need attention. When a PR's base branch has moved since GitHub recorded it, its status line ends with the same `base <old> · <branch> now <new>` hint as the repository view.
 
@@ -384,6 +397,26 @@ timeout per request. The tool inherits the GitHub CLI environment or saved
 login. It never asks for a token, prints raw API errors, reads logs or follows
 job links. Only recognized GitHub action URLs are shown. Output can still
 contain private repository names, PR titles, issue links and job labels.
+
+### Keep an actionable report under `set -e`
+
+Capture the status immediately. A brief can return 2 with a usable report.
+This offline example prints that report and propagates errors.
+
+```sh
+set -e
+triage_rc=0
+report=$(./oss-triage brief --demo --json) || triage_rc=$?
+case "$triage_rc" in
+  0|2) printf '%s\n' "$report" ;;
+  *)   printf '%s\n' "$report" >&2
+       exit "$triage_rc" ;;
+esac
+```
+
+The demo returns 2. The script prints the JSON and exits 0. To test
+the error path, replace `--demo` with
+`'owner/repo#0'`. The CLI rejects the target offline and the script exits 1.
 
 ## Run anywhere
 
