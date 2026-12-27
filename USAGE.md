@@ -398,6 +398,26 @@ login. It never asks for a token, prints raw API errors, reads logs or follows
 job links. Only recognized GitHub action URLs are shown. Output can still
 contain private repository names, PR titles, issue links and job labels.
 
+### Keep an actionable report under `set -e`
+
+Capture the status immediately. A brief can return 2 with a usable report.
+This offline example prints that report and propagates errors.
+
+```sh
+set -e
+triage_rc=0
+report=$(./oss-triage brief --demo --json) || triage_rc=$?
+case "$triage_rc" in
+  0|2) printf '%s\n' "$report" ;;
+  *)   printf '%s\n' "$report" >&2
+       exit "$triage_rc" ;;
+esac
+```
+
+The demo returns 2. The script prints the JSON and exits 0. To test
+the error path, replace `--demo` with
+`'owner/repo#0'`. The CLI rejects the target offline and the script exits 1.
+
 ## Run anywhere
 
 For a temporary setup, keep the launchers and `pr_checks.py` together and run
