@@ -12,6 +12,14 @@ For a repository, start with `oss-triage-checks repo OWNER/REPO --json`. Check
 Treat matching annotations and shared closing issues as leads. Verify the source jobs
 or compare the diffs before inferring a common cause or calling work a duplicate.
 
+For an authored-PR inbox, try `./oss-triage-checks inbox --demo --limit 3 --json`
+from the repository root. Compare `scanned` with `total`, check `truncated`,
+then check each PR's `partial` list in every group. Name missing signals
+even if the scan included every PR. Exit 2 can indicate limited coverage.
+In this demo, `truncated` is true and all three `partial` lists are empty.
+“I checked three of four PRs. The fourth remains unassessed.”
+Do not infer merge readiness from the visible results.
+
 When two saved reports are available, use `oss-triage-checks diff BEFORE AFTER --json`
 offline. Inspect `changes` and `limits` for both inputs. Exit 2 indicates changes or
 limited coverage. Exit 0 can include unchanged blockers. A new check ID alone does
