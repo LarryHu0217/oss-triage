@@ -72,6 +72,13 @@ The JSON field `workflow_actions` lists the matching runs as objects with `url` 
 
 The brief, queue and inbox demos use `"workflow_actions": []`. Save two copies of `brief --demo --json` as `before.json` and `after.json`. Then `review-delta before.json after.json` exits 0 because the snapshots are unchanged and have no coverage limits. The sample PR still has a merge conflict, so the brief itself exits 2.
 
+Two outcomes can look similar at a glance, so treat them differently (`test_empty_panel_and_unavailable_evidence_are_distinct` in `test_workflows.py` verifies both with synthetic PRs):
+
+| Case | What the report shows | Next step |
+| --- | --- | --- |
+| Workflow information is available and no workflow needs action | `workflow_actions` is `[]` and `workflows` is not listed in `partial`. | Continue the other review checks. |
+| Workflow information is unavailable | `repo` exits 2 with `"partial": ["workflows"]`, and `review-delta` sets `"limited": true`. | Verify the workflow status on GitHub before deciding; do not interpret missing evidence as a clean result. |
+
 After someone acts, use the CI-only command to verify the **current** head and the jobs expected by that project. For example, these two projects used different job names in the December 13, 2026 snapshot. Replace the example PR and SHA with the ones you want to check. Review the current matrix before reusing these requirements.
 
 ```sh
