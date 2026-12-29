@@ -8,7 +8,9 @@ Pick two public PRs in the same repo. Choose one first, then paste both links in
 
 > My PRs were `___` and `___`. I picked `___`, the queue picked `___`, and I ended up starting with `___` because `___`.
 
-Only have one PR? [Share your next step in #1](https://github.com/LarryHu0217/oss-triage/issues/1).
+**Only have one PR?** Note what you plan to do. Paste the URL of an open public PR into the [inspector](https://larryhu0217.github.io/LarryHu0217/oss-triage/) and select **Inspect**. Compare the first suggestion under **Next steps** with GitHub on the same commit.
+
+Want to share? Under **What did you decide?**, select **Copy feedback template**, then paste it into a [comment on #1](https://github.com/LarryHu0217/oss-triage/issues/1) and fill in the blanks. Or write it yourself. What was your plan? What did the inspector suggest? What did you decide, and why? Include the public PR link if safe. Back another day with a different PR? Link your earlier report if you can.
 
 **28 checks passed. Why is the PR stuck?** [Pick your next move](https://larryhu0217.github.io/LarryHu0217/oss-triage/challenge.html), then try your own public PR.
 
