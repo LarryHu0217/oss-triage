@@ -429,6 +429,21 @@ class ChangeTests(unittest.TestCase):
         self.assertEqual(data["changes"], [])
         self.assertIn("incomplete issues", data["limits"]["after"])
 
+    def test_unavailable_target_is_unknown_in_either_direction(self):
+        _, brief = invoke("--demo")
+        known = brief["target_sha"]
+        for before, after, expected in (
+                (known, None, "target SHA 2222222 → unknown"),
+                (None, known, "target SHA unknown → 2222222"),
+                (known, "22222223" + "2" * 32, "target SHA 22222222 → 22222223")):
+            with self.subTest(expected=expected):
+                code, data = self.compare(dict(brief, target_sha=before), dict(brief, target_sha=after))
+                self.assertEqual(code, 2)
+                self.assertFalse(data["limited"])
+                change, = data["changes"]
+                self.assertEqual(change["fields"], {"target_sha": {"before": before, "after": after}})
+                self.assertIn(expected, cli.describe_delta(change, data["mode"])[0])
+
     def test_changed_live_target_and_stable_pr_base(self):
         _, a = invoke("--demo")
         code, data = self.compare(a, dict(a, target_sha="e" * 40))
