@@ -1535,7 +1535,7 @@ def format_change(key, values):
 
     def describe(value):
         if value is None or value == "":
-            return "unknown" if key == "unresolved_threads" else "none"
+            return "unknown" if key in ("unresolved_threads", "target_sha") else "none"
         if key in ("mergeable", "review"):
             return value.lower().replace("_", " ")
         if isinstance(value, list):
